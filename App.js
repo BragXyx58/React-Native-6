@@ -25,11 +25,11 @@ const MyDarkTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: '#0f0f12',
-    card: '#17171c',
-    text: '#f5f5f5',
-    border: '#2a2a33',
-    primary: '#8b5cf6'
+    background: '#0b0f1a',
+    card: '#111827',
+    text: '#f9fafb',
+    border: '#1f2937',
+    primary: '#7c3aed'
   }
 }
 
@@ -48,28 +48,39 @@ function MovieCard({ item, favorites, toggleFavorite, openDetails }) {
         style={styles.image}
       />
 
-      <Text style={styles.name} numberOfLines={2}>
-        {item.Title}
-      </Text>
-
-      <Text style={styles.cardDescription}>Год: {item.Year}</Text>
-      <Text style={styles.cardDescription}>Тип: {item.Type}</Text>
-
-      <TouchableOpacity
-        style={styles.secondaryButton}
-        onPress={() => openDetails(item.imdbID)}
-      >
-        <Text style={styles.secondaryButtonText}>Подробнее</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => toggleFavorite(item)}
-      >
-        <Text style={styles.FavbuttonText}>
-          {isFav ? 'Удалить ❤️' : 'Добавить 🤍'}
+      <View style={styles.cardContent}>
+        <Text style={styles.name} numberOfLines={2}>
+          {item.Title}
         </Text>
-      </TouchableOpacity>
+
+        <View style={styles.metaRow}>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{item.Year}</Text>
+          </View>
+
+          <View style={styles.badgeSecondary}>
+            <Text style={styles.badgeSecondaryText}>{item.Type}</Text>
+          </View>
+        </View>
+
+        <View style={styles.actionsRow}>
+          <TouchableOpacity
+            style={styles.secondaryButton}
+            onPress={() => openDetails(item.imdbID)}
+          >
+            <Text style={styles.secondaryButtonText}>Подробнее</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.favoriteButton}
+            onPress={() => toggleFavorite(item)}
+          >
+            <Text style={styles.favoriteButtonText}>
+              {isFav ? '❤️' : '🤍'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
     </View>
   )
 }
@@ -164,29 +175,35 @@ function HomeScreen({ navigation, favorites, toggleFavorite }) {
     <View style={styles.container}>
       <Text style={styles.title}>Movie Explorer</Text>
 
-      <TextInput
-        placeholder="Введите название фильма..."
-        style={styles.input}
-        value={search}
-        onChangeText={setSearch}
-        placeholderTextColor="#8b8b95"
-      />
+      <View style={styles.searchRow}>
+        <TextInput
+          placeholder="Введите название фильма..."
+          style={styles.input}
+          value={search}
+          onChangeText={setSearch}
+          placeholderTextColor="#6b7280"
+        />
 
-      <TouchableOpacity style={styles.bigButton} onPress={handleSearch}>
-        <Text style={styles.buttonText}>Искать</Text>
-      </TouchableOpacity>
+        <TouchableOpacity style={styles.searchButton} onPress={handleSearch}>
+          <Text style={styles.searchButtonText}>Поиск</Text>
+        </TouchableOpacity>
+      </View>
 
-      <TouchableOpacity
-        style={styles.historyButton}
-        onPress={() => navigation.navigate('Favorites')}
-      >
-        <Text style={styles.buttonText}>Избранные</Text>
-      </TouchableOpacity>
+      <View style={styles.topActions}>
+        <TouchableOpacity
+          style={styles.topActionButton}
+          onPress={() => navigation.navigate('Favorites')}
+        >
+          <Text style={styles.topActionText}>Избранные</Text>
+        </TouchableOpacity>
 
-      <Text style={styles.resultText}>Найдено: {totalResults}</Text>
+        <View style={styles.resultsPill}>
+          <Text style={styles.resultsPillText}>Найдено: {totalResults}</Text>
+        </View>
+      </View>
 
       {loading && filteredMovies.length === 0 ? (
-        <ActivityIndicator size="large" color="#a78bfa" />
+        <ActivityIndicator size="large" color="#8b5cf6" />
       ) : (
         <FlatList
           data={filteredMovies}
@@ -201,12 +218,14 @@ function HomeScreen({ navigation, favorites, toggleFavorite }) {
           keyExtractor={item => item.imdbID}
           onEndReached={loadMore}
           onEndReachedThreshold={0.4}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
           ListEmptyComponent={
             <Text style={styles.emptyText}>Фильмы не найдены</Text>
           }
           ListFooterComponent={
             loading && filteredMovies.length > 0 ? (
-              <ActivityIndicator size="small" color="#a78bfa" />
+              <ActivityIndicator size="small" color="#8b5cf6" />
             ) : null
           }
         />
@@ -255,14 +274,13 @@ function MovieDetailsScreen({ route, navigation, favorites, toggleFavorite }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Детали фильма</Text>
-
       {loading || !movie ? (
-        <ActivityIndicator size="large" color="#a78bfa" />
+        <ActivityIndicator size="large" color="#8b5cf6" />
       ) : (
         <FlatList
           data={[movie]}
           keyExtractor={item => item.imdbID}
+          showsVerticalScrollIndicator={false}
           renderItem={() => (
             <View style={styles.detailsCard}>
               <Image
@@ -276,7 +294,20 @@ function MovieDetailsScreen({ route, navigation, favorites, toggleFavorite }) {
               />
 
               <Text style={styles.detailsName}>{movie.Title}</Text>
-              <Text style={styles.cardId}>{movie.Year}</Text>
+
+              <View style={styles.detailsMetaRow}>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{movie.Year}</Text>
+                </View>
+
+                <View style={styles.badgeSecondary}>
+                  <Text style={styles.badgeSecondaryText}>{movie.Runtime}</Text>
+                </View>
+
+                <View style={styles.badgeSecondary}>
+                  <Text style={styles.badgeSecondaryText}>{movie.imdbRating} IMDb</Text>
+                </View>
+              </View>
 
               <Text style={styles.detailsLabel}>Жанр</Text>
               <Text style={styles.detailsText}>{movie.Genre}</Text>
@@ -289,12 +320,6 @@ function MovieDetailsScreen({ route, navigation, favorites, toggleFavorite }) {
 
               <Text style={styles.detailsLabel}>Страна</Text>
               <Text style={styles.detailsText}>{movie.Country}</Text>
-
-              <Text style={styles.detailsLabel}>Длительность</Text>
-              <Text style={styles.detailsText}>{movie.Runtime}</Text>
-
-              <Text style={styles.detailsLabel}>Рейтинг IMDb</Text>
-              <Text style={styles.detailsText}>{movie.imdbRating}</Text>
 
               <Text style={styles.detailsLabel}>Описание</Text>
               <Text style={styles.detailsText}>{movie.Plot}</Text>
@@ -343,6 +368,8 @@ function FavoritesScreen({ navigation, favorites, toggleFavorite }) {
           />
         )}
         keyExtractor={item => item.imdbID}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <Text style={styles.emptyText}>Пока нет избранных фильмов</Text>
         }
@@ -395,10 +422,11 @@ export default function App() {
     <NavigationContainer theme={MyDarkTheme}>
       <Stack.Navigator
         screenOptions={{
-          headerStyle: { backgroundColor: '#111115' },
-          headerTintColor: '#ffffff',
+          headerStyle: { backgroundColor: '#0b1220' },
+          headerTintColor: '#f9fafb',
           headerTitleStyle: { fontWeight: '700' },
-          contentStyle: { backgroundColor: '#0f0f12' }
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: '#0b0f1a' }
         }}
       >
         <Stack.Screen name="Home" options={{ title: 'Movie Explorer' }}>
@@ -444,119 +472,177 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
-    paddingTop: 20,
-    backgroundColor: '#0f0f12'
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    backgroundColor: '#0b0f1a'
   },
 
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    color: '#ffffff'
+    fontSize: 30,
+    fontWeight: '800',
+    color: '#f9fafb'
+  },
+
+  subtitle: {
+    fontSize: 14,
+    color: '#94a3b8',
+    marginTop: 4,
+    marginBottom: 18
+  },
+
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 14
   },
 
   input: {
+    flex: 1,
+    height: 52,
     borderWidth: 1,
-    borderColor: '#2d2d36',
-    backgroundColor: '#18181f',
-    padding: 10,
-    borderRadius: 10,
-    marginBottom: 15,
-    color: '#ffffff'
+    borderColor: '#1f2937',
+    backgroundColor: '#111827',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    color: '#f9fafb',
+    fontSize: 15,
+    marginRight: 10
+  },
+
+  searchButton: {
+    height: 52,
+    paddingHorizontal: 18,
+    borderRadius: 16,
+    backgroundColor: '#7c3aed',
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+
+  searchButtonText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 14
+  },
+
+  topActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14
+  },
+
+  topActionButton: {
+    backgroundColor: '#111827',
+    borderWidth: 1,
+    borderColor: '#1f2937',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 14
+  },
+
+  topActionText: {
+    color: '#f9fafb',
+    fontWeight: '700'
+  },
+
+  resultsPill: {
+    backgroundColor: '#0f172a',
+    borderWidth: 1,
+    borderColor: '#1e293b',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 999
+  },
+
+  resultsPillText: {
+    color: '#cbd5e1',
+    fontWeight: '600',
+    fontSize: 13
+  },
+
+  listContent: {
+    paddingBottom: 20
   },
 
   card: {
-    borderWidth: 1,
-    borderColor: '#2a2a33',
+    flexDirection: 'row',
+    backgroundColor: '#111827',
+    borderRadius: 20,
+    marginBottom: 14,
     padding: 12,
-    borderRadius: 12,
-    marginBottom: 12,
-    alignItems: 'center',
-    backgroundColor: '#17171c'
-  },
-
-  detailsCard: {
     borderWidth: 1,
-    borderColor: '#2a2a33',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 20,
-    backgroundColor: '#17171c'
+    borderColor: '#1f2937'
   },
 
   image: {
-    width: 120,
-    height: 180,
-    borderRadius: 8,
-    marginBottom: 10
+    width: 105,
+    height: 150,
+    borderRadius: 16,
+    backgroundColor: '#1f2937'
   },
 
-  detailsImage: {
-    width: 220,
-    height: 320,
-    alignSelf: 'center',
-    marginBottom: 10,
-    borderRadius: 12
+  cardContent: {
+    flex: 1,
+    marginLeft: 12,
+    justifyContent: 'space-between'
   },
 
   name: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#ffffff',
-    textAlign: 'center'
-  },
-
-  detailsName: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#ffffff',
-    textAlign: 'center'
-  },
-
-  cardId: {
-    color: '#b3b3bd',
-    marginBottom: 6,
-    textAlign: 'center'
-  },
-
-  cardDescription: {
-    color: '#d1d1d8',
-    marginTop: 4,
-    textAlign: 'center'
-  },
-
-  button: {
-    marginTop: 8
-  },
-
-  buttonText: {
-    color: '#ffffff',
-    fontWeight: 'bold',
-    fontSize: 16
-  },
-
-  FavbuttonText: {
-    color: '#f5f5f5',
-    fontWeight: 'bold',
-    fontSize: 16
-  },
-
-  bigButton: {
-    backgroundColor: '#8b5cf6',
-    padding: 12,
-    borderRadius: 10,
-    alignItems: 'center',
+    fontSize: 19,
+    fontWeight: '800',
+    color: '#f9fafb',
     marginBottom: 10
   },
 
+  metaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: 14
+  },
+
+  badge: {
+    backgroundColor: '#312e81',
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    marginRight: 8,
+    marginBottom: 8
+  },
+
+  badgeText: {
+    color: '#e0e7ff',
+    fontWeight: '700',
+    fontSize: 12
+  },
+
+  badgeSecondary: {
+    backgroundColor: '#1f2937',
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    marginRight: 8,
+    marginBottom: 8
+  },
+
+  badgeSecondaryText: {
+    color: '#cbd5e1',
+    fontWeight: '600',
+    fontSize: 12,
+    textTransform: 'capitalize'
+  },
+
+  actionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+
   secondaryButton: {
+    flex: 1,
     backgroundColor: '#2563eb',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 8,
+    paddingVertical: 11,
+    borderRadius: 14,
     alignItems: 'center',
-    marginTop: 8
+    marginRight: 10
   },
 
   secondaryButtonText: {
@@ -564,37 +650,85 @@ const styles = StyleSheet.create({
     fontWeight: '700'
   },
 
-  historyButton: {
-    backgroundColor: '#7c3aed',
-    padding: 12,
-    borderRadius: 10,
-    alignItems: 'center',
+  favoriteButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: '#1f2937',
+    borderWidth: 1,
+    borderColor: '#334155',
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+
+  favoriteButtonText: {
+    fontSize: 20
+  },
+
+  detailsCard: {
+    backgroundColor: '#111827',
+    borderRadius: 24,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#1f2937',
+    marginBottom: 24
+  },
+
+  detailsImage: {
+    width: '100%',
+    height: 460,
+    borderRadius: 20,
+    marginBottom: 16,
+    backgroundColor: '#1f2937'
+  },
+
+  detailsName: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#f9fafb',
+    marginBottom: 12,
+    textAlign: 'center'
+  },
+
+  detailsMetaRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
     marginBottom: 10
   },
 
   detailsLabel: {
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '800',
     marginTop: 12,
     marginBottom: 6,
-    color: '#ffffff'
+    color: '#f9fafb'
   },
 
   detailsText: {
     fontSize: 15,
-    color: '#d4d4dc',
-    marginBottom: 4
+    lineHeight: 22,
+    color: '#cbd5e1'
+  },
+
+  bigButton: {
+    marginTop: 18,
+    backgroundColor: '#7c3aed',
+    paddingVertical: 14,
+    borderRadius: 16,
+    alignItems: 'center'
+  },
+
+  buttonText: {
+    color: '#ffffff',
+    fontWeight: '800',
+    fontSize: 15
   },
 
   emptyText: {
-    color: '#9a9aa5',
-    marginTop: 10,
-    textAlign: 'center'
-  },
-
-  resultText: {
-    color: '#b8b8c2',
-    marginBottom: 10,
-    fontSize: 14
+    color: '#94a3b8',
+    textAlign: 'center',
+    marginTop: 24,
+    fontSize: 15
   }
 })
